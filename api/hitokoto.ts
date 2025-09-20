@@ -13,7 +13,7 @@ export interface HitokotoResponse {
     length: number;
 }
 
-export const getHitokoto = async (): Promise<HitokotoResponse | null> => {
+export const getHitokoto = async (): Promise<HitokotoResponse> => {
     try {
         const response = await fetch('https://v1.hitokoto.cn');
         if (!response.ok) {
@@ -23,6 +23,6 @@ export const getHitokoto = async (): Promise<HitokotoResponse | null> => {
         return data as HitokotoResponse;
     } catch (error) {
         console.error('获取一言失败:', error);
-        return null;
+        return {} as HitokotoResponse;
     }
 };

@@ -32,6 +32,16 @@
   height: 100%
 }
 
+/* 滚动性能优化 */
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
+  will-change: scroll-position;
+}
+
 /* 滚动条 */
 #ahzoo::-webkit-scrollbar {
   display: none;

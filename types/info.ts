@@ -4,7 +4,7 @@ export interface serverInfo {
         description: string,
         keywords: string,
     }
-    me: {
+    author: {
         avatar: string,
         name: string,
         description: string,

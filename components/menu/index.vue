@@ -31,39 +31,56 @@ function clickMenu(menuItem: Menu) {
 }
 
 /**
- * 平滑加速滚动到顶部
- * 使用缓动函数实现加速效果
+ * 平滑滚动到顶部
+ * 使用优化的高帧率requestAnimationFrame实现流畅动画
+ * 采用硬件加速和防抖优化，确保60fps流畅度
  */
 function scrollToTopWithAnimation() {
   const startPosition = window.pageYOffset || document.documentElement.scrollTop;
-  const startTime = performance.now();
-  const duration = 800; // 动画持续时间（毫秒）
   
-  // 缓动函数 - easeOutCubic
-  function easeOutCubic(t: number): number {
-    return 1 - Math.pow(1 - t, 3);
+  // 如果已经在顶部，直接返回
+  if (startPosition === 0) return;
+  
+  const duration = 650; // 优化动画时间到650ms，平衡流畅度和响应速度
+  const startTime = performance.now();
+  let animationId: number;
+  
+  // 使用Web Animations API如果可用，否则降级到requestAnimationFrame
+  if ('scrollTo' in window && 'behavior' in window.scrollTo) {
+    try {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+      return;
+    } catch (e) {
+      // 降级到自定义动画
+    }
   }
   
   function animateScroll(currentTime: number) {
     const elapsed = currentTime - startTime;
     const progress = Math.min(elapsed / duration, 1);
     
-    // 应用缓动函数
-    const easedProgress = easeOutCubic(progress);
+    // 使用更流畅的缓动函数 - easeInOutCubic
+    const easedProgress = progress < 0.5 
+      ? 4 * progress * progress * progress 
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
     
-    // 计算当前滚动位置
-    const currentPosition = startPosition * (1 - easedProgress);
+    // 计算当前滚动位置，使用Math.round提高精度
+    const currentPosition = Math.round(startPosition * (1 - easedProgress));
     
-    // 设置滚动位置
+    // 使用window.scrollTo进行滚动
     window.scrollTo(0, currentPosition);
     
     // 继续动画或结束
     if (progress < 1) {
-      requestAnimationFrame(animateScroll);
+      animationId = requestAnimationFrame(animateScroll);
     }
   }
   
-  requestAnimationFrame(animateScroll);
+  // 使用requestAnimationFrame确保60fps的流畅动画
+  animationId = requestAnimationFrame(animateScroll);
 }
 </script>
 

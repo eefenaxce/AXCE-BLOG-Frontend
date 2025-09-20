@@ -29,7 +29,8 @@ function scrollHandlerSetToc(scrollTop: number) {
 
 function scrollHandler() {
   try {
-     window!.onscroll = (_.throttle(() => {
+    // 使用addEventListener而不是直接赋值，避免冲突
+    const handleScroll = _.throttle(() => {
       // 滚动条向下
       const scrollPosition = window.scrollY || document.documentElement.scrollTop;
       if (scrollPosition > 30) {
@@ -39,7 +40,14 @@ function scrollHandler() {
         // 滚动到顶部
         setAttribute("scroll", "primary");
       }
-    }, 200));
+    }, 16); // 降低到16ms（约60fps）以提高响应性
+    
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    // 清理函数
+    onUnmounted(() => {
+      window.removeEventListener('scroll', handleScroll);
+    });
   } catch (e) {
     console.log(e);
   }

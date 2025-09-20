@@ -1,28 +1,27 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import {ref, watch} from "vue";
 import {setAttribute} from "@ahzoo/utils";
+import { useGlobalStore } from "~/store/globalStore";
+import { getHitokoto } from "~/api/hitokoto";
 
-const appConfig = useAppConfig();
-const hitokoto = ref("");
+const globalState = useGlobalStore();
+const hitokoto = ref(globalState.welcomeHitokoto);
 
-const fetchHitokoto = async () => {
-  try {
-    const res = await fetch("https://v1.hitokoto.cn");
-    const data = await res.json();
-    hitokoto.value = data.hitokoto;
-  } catch {
-    hitokoto.value = "哎呀，获取失败了";
-  }
-};
-
-onMounted(() => {
+onMounted(async () => {
   if (process.client) {
     setAttribute("scroll", "primary");
     const landingImg = document.getElementById("landing-img");
     if (landingImg) {
       landingImg.style.backgroundImage = `url(https://bing.img.run/uhd.php)`
     }
-    fetchHitokoto();
+    
+    // 如果没有存储的一言，则获取新的
+    if (!hitokoto.value) {
+      const hitokotoData = await getHitokoto();
+      const newHitokoto = hitokotoData.hitokoto || '哎呀，获取失败了惹qwq';
+      hitokoto.value = newHitokoto;
+      globalState.setWelcomeHitokoto(newHitokoto);
+    }
   }
 })
 </script>
@@ -32,7 +31,7 @@ onMounted(() => {
     <div id="landing-img" class="bg-img landing-cover absolute w-full h-full"></div>
     <div class="landing-mask absolute w-full h-full"></div>
     <div class="landing-info absolute text-center">
-      <div class="landing-info-landing">{{ appConfig.siteName }}</div>
+      <div class="landing-info-landing">{{ globalState.siteTitle }}</div>
       <span class="landing-info-description">{{ hitokoto }}</span>
     </div>
     <svg v-if="!$viewport.isLessThan('lg')"

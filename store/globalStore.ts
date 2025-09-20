@@ -1,5 +1,5 @@
 import {defineStore} from "pinia";
-import type {SiteInfo} from "@/types/infoInterface";
+import type {serverInfo} from "@/types/info";
 
 export const useGlobalStore = defineStore("globalStoreId", {
     state: () => {
@@ -9,7 +9,9 @@ export const useGlobalStore = defineStore("globalStoreId", {
             showFriendForm: false,
             showSidebar: false,
             theme: "light", // 主题状态
-            siteInfo: null as SiteInfo | null, // 站点信息
+            siteInfo: null as serverInfo | null, // 站点信息
+            welcomeHitokoto: "", // 欢迎区域的一言
+            sidebarHitokoto: "", // 侧边栏的一言
         };
     },
     actions: {
@@ -32,8 +34,14 @@ export const useGlobalStore = defineStore("globalStoreId", {
                 localStorage.setItem("theme", theme);
             }
         },
-        setSiteInfo(siteInfo: SiteInfo) {
+        setSiteInfo(siteInfo: serverInfo) {
             this.siteInfo = siteInfo;
+        },
+        setWelcomeHitokoto(hitokoto: string) {
+            this.welcomeHitokoto = hitokoto;
+        },
+        setSidebarHitokoto(hitokoto: string) {
+            this.sidebarHitokoto = hitokoto;
         },
     },
     getters: {
@@ -41,17 +49,17 @@ export const useGlobalStore = defineStore("globalStoreId", {
             // 优先使用 useState 中的站点信息
             const siteInfoState = useState('siteInfo');
             if (siteInfoState.value) {
-                return siteInfoState.value.site?.title || useAppConfig().siteName;
+                return (siteInfoState.value as any)?.site?.title || useAppConfig().siteName;
             }
-            return this.siteInfo?.site?.title || useAppConfig().siteName;
+            return (this.siteInfo as any)?.site?.title || useAppConfig().siteName;
         },
         siteDescription(): string {
             // 优先使用 useState 中的站点信息
             const siteInfoState = useState('siteInfo');
             if (siteInfoState.value) {
-                return siteInfoState.value.site?.description || useAppConfig().description;
+                return (siteInfoState.value as any)?.site?.description || useAppConfig().description;
             }
-            return this.siteInfo?.site?.description || useAppConfig().description;
+            return (this.siteInfo as any)?.site?.description || useAppConfig().description;
         },
     },
 })

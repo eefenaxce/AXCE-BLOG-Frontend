@@ -16,7 +16,9 @@ function scrollHandler() {
   try {
     const landing = document.getElementById("landing");
     const column = document.getElementById("column-info");
-     window!.onscroll = (_.throttle(() => {
+    
+    // 使用addEventListener而不是直接赋值，避免冲突
+    const handleScroll = _.throttle(() => {
       // 滚动条向下
       if (window.scrollY > 30 || document.documentElement.scrollTop > 30) {
         setAttribute("scroll", "scroll");
@@ -28,7 +30,14 @@ function scrollHandler() {
           setAttribute("scroll", "top");
         }
       }
-    }, 200));
+    }, 16); // 降低到16ms（约60fps）以提高响应性
+    
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    // 清理函数
+    onUnmounted(() => {
+      window.removeEventListener('scroll', handleScroll);
+    });
   } catch (e) {
     console.log(e);
   }
